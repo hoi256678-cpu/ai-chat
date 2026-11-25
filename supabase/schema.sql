@@ -266,3 +266,28 @@ drop policy if exists "delete own symptom checks" on public.symptom_checks;
 create policy "delete own symptom checks"
   on public.symptom_checks for delete
   using (auth.uid() = user_id);
+
+-- Added later (2026-11-25): API 요청 제한 기록. 요청마다 한 줄, 최근 24시간만 판정에 쓴다
+-- (lib/apiGuard.ts, docs/superpowers/specs/2026-11-25-api-auth-rate-limit-design.md).
+-- 오래된 행은 아직 지우지 않는다(한계).
+create table if not exists public.api_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  route text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists api_requests_user_route_created_idx
+  on public.api_requests (user_id, route, created_at desc);
+
+alter table public.api_requests enable row level security;
+
+drop policy if exists "select own api requests" on public.api_requests;
+create policy "select own api requests"
+  on public.api_requests for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "insert own api requests" on public.api_requests;
+create policy "insert own api requests"
+  on public.api_requests for insert
+  with check (auth.uid() = user_id);
