@@ -65,3 +65,13 @@ ml-service/**/__pycache__/
 
 # 빌드·테스트 때 내려받는 Kiwi 모델 (scripts/fetch-kiwi-model.mjs)
 /kiwi-model
+
+# 개발 문서(설계, 구현 계획, 학습 기록, AI 작업 지침)는 비공개 저장소 dev-notes로 옮겼다.
+# 이 PC에서는 같은 자리에 dev-notes로 가는 바로가기를 둔다. 공개 저장소에는 README와 코드만.
+/CLAUDE.md
+/AGENTS.md
+/docs/superpowers
+/docs/study
+/docs/crisis-eval-set.md
+/study/README.md
+/study/*/PROBLEM.md
