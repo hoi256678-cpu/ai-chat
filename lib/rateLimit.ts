@@ -7,6 +7,25 @@ export type Decision = { allowed: true } | { allowed: false; retryAfterSec: numb
 export const MINUTE_MS = 60_000;
 export const DAY_MS = 86_400_000;
 
+function waitMs(timestamps: readonly number[], now: number, windowMs: number, limit: number): number {
+  const inWindow = timestamps.filter((t) => (now - t) < (windowMs));
+
+  inWindow.sort((a, b) => a - b);
+  if(inWindow.length < limit)  
+    return 0;
+
+  const t = inWindow[inWindow.length - limit];
+
+  return (windowMs - (now - t));
+}
+
 export function isAllowed(timestamps: readonly number[], now: number, limits: Limits): Decision {
-  throw new Error("아직 작성 전 (사용자 직접 작성)");
+  const min = waitMs(timestamps, now, MINUTE_MS, limits.perMinute);
+  const day = waitMs(timestamps, now, DAY_MS, limits.perDay);
+  const wait = Math.max(min, day);
+
+  if(wait === 0) 
+    return {allowed: true};
+
+  return {allowed: false, retryAfterSec: Math.max(1, Math.ceil(wait / 1000))};
 }
